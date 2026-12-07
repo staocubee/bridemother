@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ShopGrid } from "@/components/ShopGrid";
-import { products } from "@/lib/catalogue";
+import { getProducts } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Shop African outfits, head wraps and fabrics",
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const products = await getProducts();
   return (
     <div className="container-page py-14">
       <p className="eyebrow">Shop</p>

@@ -1,10 +1,8 @@
 /**
- * The shop catalogue.
+ * The shop catalogue: types, helpers and the starting list of items.
  *
- * The old WordPress site had photos but no product names or prices, so the
- * names and descriptions below were written from the photos. Edit them freely.
- * To show a price, add `price: 120` (US dollars) to an item; items without a
- * price show "Price on request".
+ * Items are managed in the admin area (/admin). The list below is only the
+ * starting point, used until the first change is saved there.
  */
 
 export const categories = [
@@ -28,9 +26,11 @@ export type Product = {
   height: number;
   price?: number;
   featured?: boolean;
+  /** Full address of an uploaded photo. Items without one use /images/shop/<slug>.jpg. */
+  image?: string;
 };
 
-export const products: Product[] = [
+export const defaultProducts: Product[] = [
   {
     ref: "BM-101",
     slug: "yellow-turquoise-lace-gown",
@@ -321,11 +321,11 @@ export const products: Product[] = [
 ];
 
 export function productImage(product: Product): string {
-  return `/images/shop/${product.slug}.jpg`;
+  return product.image ?? `/images/shop/${product.slug}.jpg`;
 }
 
-export function getProduct(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+export function isCategoryId(value: string): value is CategoryId {
+  return categories.some((c) => c.id === value);
 }
 
 export function categoryLabel(id: CategoryId): string {

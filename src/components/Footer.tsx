@@ -58,7 +58,12 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container-page py-5 text-xs text-white/60">© {site.name}. All rights reserved.</p>
+        <p className="container-page flex justify-between gap-4 py-5 text-xs text-white/60">
+          <span>© {site.name}. All rights reserved.</span>
+          <Link href="/admin" prefetch={false} className="hover:text-white">
+            Admin
+          </Link>
+        </p>
       </div>
     </footer>
   );

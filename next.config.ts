@@ -7,7 +7,6 @@ const oldWordPressPaths = [
   "/sample-page",
   "/hello-world",
   "/mesmerize",
-  "/wp-login.php",
   "/wp-admin/:path*",
   "/category/:path*",
   "/author/:path*",
@@ -15,6 +14,14 @@ const oldWordPressPaths = [
 ];
 
 const nextConfig: NextConfig = {
+  images: {
+    // Photos uploaded in the admin area are served from Vercel Blob storage.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+  },
+  experimental: {
+    // Room for a product photo in the admin form.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -26,7 +33,11 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    return oldWordPressPaths.map((source) => ({ source, destination: "/", permanent: true }));
+    return [
+      // The old WordPress login address now leads to the new admin area.
+      { source: "/wp-login.php", destination: "/admin", permanent: false },
+      ...oldWordPressPaths.map((source) => ({ source, destination: "/", permanent: true })),
+    ];
   },
 };
 

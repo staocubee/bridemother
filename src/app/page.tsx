@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { products } from "@/lib/catalogue";
+import { getProducts } from "@/lib/store";
 import { addressLine, mapsUrl, site, whatsappLink } from "@/lib/site";
 
 const services = [
@@ -35,7 +35,8 @@ const braids = [
   { src: "/images/services/braids-long-twists.jpg", alt: "Waist-length twists" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const products = await getProducts();
   const featured = products.filter((p) => p.featured).slice(0, 8);
 
   return (

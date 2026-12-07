@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/lib/catalogue";
+import { getProducts } from "@/lib/store";
 import { site } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getProducts();
   return [
     { url: site.url, priority: 1 },
     { url: `${site.url}/shop`, priority: 0.9 },

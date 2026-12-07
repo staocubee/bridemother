@@ -4,16 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { categoryLabel, enquiryMessage, formatPrice, getProduct, productImage, products } from "@/lib/catalogue";
+import { categoryLabel, enquiryMessage, formatPrice, productImage } from "@/lib/catalogue";
+import { getProductPage, getProducts } from "@/lib/store";
 import { addressLine, site, whatsappLink } from "@/lib/site";
 
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+export async function generateStaticParams() {
+  return (await getProducts()).map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = (await getProductPage(slug))?.product;
   if (!product) return {};
   return {
     title: product.name,
@@ -27,10 +28,9 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
 
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   const { slug } = await params;
-  const product = getProduct(slug);
-  if (!product) notFound();
-
-  const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+  const found = await getProductPage(slug);
+  if (!found) notFound();
+  const { product, related } = found;
 
   return (
     <div className="container-page py-10">

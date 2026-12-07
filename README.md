@@ -11,27 +11,32 @@ npm run build    # production build
 npm start        # serve the production build
 ```
 
-## Where to change things
+## Managing the shop (admin area)
+
+Go to `/admin` and log in with the admin password. From there you can add, edit and delete
+items, set prices, choose which items show on the home page, and upload photos. Changes show
+on the public site straight away.
+
+The admin area needs three settings on the host (Vercel → Project → Settings → Environment Variables):
+
+| Setting | What it is |
+| --- | --- |
+| `ADMIN_PASSWORD` | The password for `/admin`. Change it here to change the password. |
+| `SESSION_SECRET` | Any long random text. Changing it logs everyone out. |
+| `BLOB_READ_WRITE_TOKEN` | Added automatically when a Vercel Blob store is connected to the project. |
+
+Saved items and uploaded photos live in the Vercel Blob store. The last ten saved versions of
+the catalogue are kept there under `catalogue/` as backups. Until the first save, the site shows
+the starting list in `src/lib/catalogue.ts`.
+
+## Where to change other things
 
 | To change | Edit |
 | --- | --- |
 | Phone, WhatsApp number, address, email, Facebook link | `src/lib/site.ts` |
-| Shop items: names, descriptions, categories, prices | `src/lib/catalogue.ts` |
-| Shop photos | `public/images/shop/` (file name must match the item's `slug`) |
 | Home page text and sections | `src/app/page.tsx` |
 | Colours and fonts | `src/app/globals.css`, `src/app/layout.tsx` |
 | Redirects from old WordPress addresses | `next.config.ts` |
-
-### Adding a price
-
-Items show "Price on request" until they have a price. Add `price: 120` to an item in
-`src/lib/catalogue.ts` and it shows as `$120`, and the button changes to "Order on WhatsApp".
-
-### Adding an item
-
-1. Put the photo in `public/images/shop/` as `my-new-item.jpg`.
-2. Add an entry to `products` in `src/lib/catalogue.ts` with `slug: "my-new-item"` and the
-   photo's width and height in pixels.
 
 ## How ordering works
 
