@@ -5,21 +5,13 @@
  * starting point, used until the first change is saved there.
  */
 
-export const categories = [
-  { id: "women", label: "Women" },
-  { id: "men", label: "Men" },
-  { id: "headwraps", label: "Head wraps & scarves" },
-  { id: "fabrics", label: "Fabrics" },
-] as const;
-
-export type CategoryId = (typeof categories)[number]["id"];
-
 export type Product = {
   /** Short reference customers can quote on WhatsApp. */
   ref: string;
   slug: string;
   name: string;
-  category: CategoryId;
+  /** The id of a shop category (managed in the admin area). */
+  category: string;
   description: string;
   /** Photo size in pixels, so the page can reserve the right space. */
   width: number;
@@ -324,18 +316,10 @@ export function productImage(product: Product): string {
   return product.image ?? `/images/shop/${product.slug}.jpg`;
 }
 
-export function isCategoryId(value: string): value is CategoryId {
-  return categories.some((c) => c.id === value);
-}
-
-export function categoryLabel(id: CategoryId): string {
-  return categories.find((c) => c.id === id)?.label ?? id;
-}
-
 export function formatPrice(product: Product): string {
   return product.price === undefined ? "Price on request" : `$${product.price.toLocaleString("en-US")}`;
 }
 
 export function enquiryMessage(product: Product): string {
-  return `Hi Bride Mother! I'm interested in the ${product.name} (ref ${product.ref}). Could you tell me the price and the sizes available?`;
+  return `Hi! I'm interested in the ${product.name} (ref ${product.ref}). Could you tell me the price and the sizes available?`;
 }

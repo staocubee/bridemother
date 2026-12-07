@@ -1,35 +1,68 @@
 /**
- * Where the catalogue is kept once it has been edited in the admin area.
+ * Where the site's editable data is kept once it has been changed in the admin area.
  *
- * Vercel's servers cannot write to their own disk, so the list of items and any
- * uploaded photos live in Vercel Blob storage. Each save writes a new
- * catalogue file; the newest one is the live catalogue and a few older ones are
- * kept as backups.
+ * Vercel's servers cannot write to their own disk, so the shop items, the page
+ * content and any uploaded photos live in Vercel Blob storage. Each save writes
+ * a new file; the newest one is live and a few older ones are kept as backups.
  */
 import { del, list, put } from "@vercel/blob";
 import { cacheTag } from "next/cache";
 import { defaultProducts, type Product } from "./catalogue";
+import { withDefaults, type Content } from "./content";
 
 export const CATALOGUE_TAG = "catalogue";
-const CATALOGUE_PREFIX = "catalogue/";
+export const CONTENT_TAG = "content";
+/** Optional folder to keep everything under, so a test copy of the site cannot touch the live data. */
+const ROOT = process.env.STORAGE_PREFIX ?? "";
+const CATALOGUE_PREFIX = `${ROOT}catalogue/`;
+const CONTENT_PREFIX = `${ROOT}site-content/`;
 const BACKUPS_TO_KEEP = 10;
 
 export function storageConfigured(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-/** Reads the newest saved catalogue straight from storage. */
-export async function readProducts(): Promise<Product[]> {
-  if (!storageConfigured()) return defaultProducts;
-  const { blobs } = await list({ prefix: CATALOGUE_PREFIX });
-  if (blobs.length === 0) return defaultProducts;
+/** Reads the newest saved file under a folder, or null when nothing was saved yet. */
+async function readNewest(prefix: string): Promise<unknown> {
+  if (!storageConfigured()) return null;
+  const { blobs } = await list({ prefix });
+  if (blobs.length === 0) return null;
   const newest = blobs.reduce((a, b) => (a.pathname > b.pathname ? a : b));
-  const response = await fetch(newest.url, { cache: "no-store" });
-  if (!response.ok) throw new Error(`Could not read the catalogue (${response.status})`);
-  return (await response.json()) as Product[];
+  // Storage occasionally answers with a temporary error, so try a few times.
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(newest.url, { cache: "no-store" });
+    if (response.ok) return response.json();
+    if (attempt === 4) throw new Error(`Could not read ${prefix} (${response.status})`);
+    await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+  }
 }
 
-/** The catalogue as the public pages see it. Cached until the admin saves a change. */
+async function writeNewest(prefix: string, value: unknown): Promise<void> {
+  await put(`${prefix}${Date.now()}.json`, JSON.stringify(value, null, 2), {
+    access: "public",
+    addRandomSuffix: true,
+    contentType: "application/json",
+  });
+  const { blobs } = await list({ prefix });
+  const old = blobs
+    .map((b) => b.pathname)
+    .sort()
+    .reverse()
+    .slice(BACKUPS_TO_KEEP);
+  if (old.length > 0) await del(old);
+}
+
+/* Shop items */
+
+export async function readProducts(): Promise<Product[]> {
+  return ((await readNewest(CATALOGUE_PREFIX)) as Product[] | null) ?? defaultProducts;
+}
+
+export async function writeProducts(products: Product[]): Promise<void> {
+  await writeNewest(CATALOGUE_PREFIX, products);
+}
+
+/** The shop items as the public pages see them. Cached until the admin saves a change. */
 export async function getProducts(): Promise<Product[]> {
   "use cache";
   cacheTag(CATALOGUE_TAG);
@@ -51,24 +84,28 @@ export async function getProductPage(slug: string): Promise<{ product: Product; 
   return { product, related };
 }
 
-export async function writeProducts(products: Product[]): Promise<void> {
-  await put(`${CATALOGUE_PREFIX}products-${Date.now()}.json`, JSON.stringify(products, null, 2), {
-    access: "public",
-    addRandomSuffix: true,
-    contentType: "application/json",
-  });
-  const { blobs } = await list({ prefix: CATALOGUE_PREFIX });
-  const old = blobs
-    .map((b) => b.pathname)
-    .sort()
-    .reverse()
-    .slice(BACKUPS_TO_KEEP);
-  if (old.length > 0) await del(old);
+/* Page content and business details */
+
+export async function readContent(): Promise<Content> {
+  return withDefaults(await readNewest(CONTENT_PREFIX));
 }
 
-export async function uploadPhoto(slug: string, file: File): Promise<string> {
+export async function writeContent(content: Content): Promise<void> {
+  await writeNewest(CONTENT_PREFIX, content);
+}
+
+/** The page content as the public pages see it. Cached until the admin saves a change. */
+export async function getContent(): Promise<Content> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  return readContent();
+}
+
+/* Photos */
+
+export async function uploadPhoto(name: string, file: File): Promise<string> {
   const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const blob = await put(`products/${slug}.${extension}`, file, {
+  const blob = await put(`${ROOT}${name}.${extension}`, file, {
     access: "public",
     addRandomSuffix: true,
     contentType: file.type,

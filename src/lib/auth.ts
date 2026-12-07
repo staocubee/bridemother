@@ -4,9 +4,15 @@
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 const COOKIE = "bm_admin";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+
+/** The current time. Read this way so page pre-building does not treat it as page content. */
+function now(): number {
+  return performance.timeOrigin + performance.now();
+}
 
 export function adminConfigured(): boolean {
   return Boolean(process.env.ADMIN_PASSWORD && process.env.SESSION_SECRET);
@@ -45,9 +51,11 @@ export async function isAdmin(): Promise<boolean> {
   // Read the cookie first: it marks the page as per-visitor, so the answer is
   // never worked out once at build time and reused for everybody.
   const value = (await cookies()).get(COOKIE)?.value;
+  // Everything after an admin check is live data, never part of a pre-built page.
+  await connection();
   if (!adminConfigured() || !value) return false;
   const [expires, signature] = value.split(".");
   if (!expires || !signature) return false;
   if (!sameString(signature, sign(expires))) return false;
-  return Number(expires) > Date.now();
+  return Number(expires) > now();
 }

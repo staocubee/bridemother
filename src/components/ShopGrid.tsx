@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { categories, type CategoryId, type Product } from "@/lib/catalogue";
+import { type Product } from "@/lib/catalogue";
+import { categoryLabel, type Category } from "@/lib/content";
 import { ProductCard } from "./ProductCard";
 
-type Filter = CategoryId | "all";
-
-export function ShopGrid({ products }: { products: Product[] }) {
-  const [filter, setFilter] = useState<Filter>("all");
+export function ShopGrid({ products, categories }: { products: Product[]; categories: Category[] }) {
+  const [filter, setFilter] = useState("all");
   const shown = filter === "all" ? products : products.filter((p) => p.category === filter);
-  const options: { id: Filter; label: string }[] = [{ id: "all", label: "All" }, ...categories];
+  const options = [{ id: "all", label: "All" }, ...categories];
 
   return (
     <>
@@ -39,7 +38,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
       <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {shown.map((product) => (
           <li key={product.slug}>
-            <ProductCard product={product} />
+            <ProductCard product={product} category={categoryLabel(categories, product.category)} />
           </li>
         ))}
       </ul>

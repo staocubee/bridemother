@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { nav, site, whatsappLink } from "@/lib/site";
+import { nav } from "@/lib/site";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-export function Header() {
+export function Header({ shortName, whatsappHref }: { shortName: string; whatsappHref: string }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -15,7 +15,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
           <Image src="/images/emblem.png" alt="" width={40} height={40} className="rounded-full" priority />
           <span className="leading-tight">
-            <span className="block font-display text-lg font-semibold tracking-wide">{site.shortName}</span>
+            <span className="block font-display text-lg font-semibold tracking-wide">{shortName}</span>
             <span className="block text-[10px] font-semibold uppercase tracking-[0.25em] text-ink-soft">Africa</span>
           </span>
         </Link>
@@ -26,7 +26,7 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp px-5 py-2.5">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp px-5 py-2.5">
             <WhatsAppIcon className="size-4" />
             WhatsApp us
           </a>
@@ -59,7 +59,7 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp my-4">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp my-4">
               <WhatsAppIcon />
               WhatsApp us
             </a>

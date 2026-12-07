@@ -2,19 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { isAdmin } from "@/lib/auth";
-import { categoryLabel, formatPrice, productImage } from "@/lib/catalogue";
-import { readProducts, storageConfigured } from "@/lib/store";
+import { formatPrice, productImage } from "@/lib/catalogue";
+import { categoryLabel } from "@/lib/content";
+import { readContent, readProducts, storageConfigured } from "@/lib/store";
 
 export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   if (!(await isAdmin())) return null;
   const { saved, deleted } = await searchParams;
-  const products = await readProducts();
+  const [products, { categories }] = await Promise.all([readProducts(), readContent()]);
 
   return (
     <>
       {!storageConfigured() && (
         <p role="alert" className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
-          Storage is not set up, so changes cannot be saved yet. The list below is the starting catalogue.
+          Storage is not set up, so changes cannot be saved yet. What you see is the starting content.
         </p>
       )}
       {(saved || deleted) && (
@@ -41,7 +42,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{product.name}</p>
               <p className="text-sm text-ink-soft">
-                {product.ref} · {categoryLabel(product.category)} · {formatPrice(product)}
+                {product.ref} · {categoryLabel(categories, product.category)} · {formatPrice(product)}
                 {product.featured ? " · On home page" : ""}
               </p>
             </div>

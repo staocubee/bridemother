@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/content";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const services = ["African outfits", "Alterations", "Hair braiding", "Catering", "Something else"];
@@ -14,7 +14,7 @@ const field =
  * button on that site went to WhatsApp, so this form does the same: it opens a
  * WhatsApp chat with the customer's answers already typed in. No server needed.
  */
-export function QuoteForm() {
+export function QuoteForm({ whatsappNumber }: { whatsappNumber: string }) {
   const [sent, setSent] = useState(false);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -23,8 +23,8 @@ export function QuoteForm() {
     const name = String(data.get("name") ?? "").trim();
     const service = String(data.get("service") ?? "");
     const details = String(data.get("details") ?? "").trim();
-    const message = `Hi Bride Mother! My name is ${name}. I'd like a quote for: ${service}.\n\n${details}`;
-    window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
+    const message = `Hi! My name is ${name}. I'd like a quote for: ${service}.\n\n${details}`;
+    window.open(whatsappLink(whatsappNumber, message), "_blank", "noopener,noreferrer");
     setSent(true);
   }
 

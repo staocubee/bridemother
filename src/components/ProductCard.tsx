@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categoryLabel, formatPrice, productImage, type Product } from "@/lib/catalogue";
+import { formatPrice, productImage, type Product } from "@/lib/catalogue";
 
-export function ProductCard({ product, sizes }: { product: Product; sizes?: string }) {
+export function ProductCard({ product, category, sizes }: { product: Product; category: string; sizes?: string }) {
   return (
     <Link href={`/shop/${product.slug}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-sand">
@@ -15,7 +15,7 @@ export function ProductCard({ product, sizes }: { product: Product; sizes?: stri
         />
       </div>
       <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
-        {categoryLabel(product.category)}
+        {category}
       </p>
       <h3 className="mt-1 font-display text-lg leading-snug font-semibold group-hover:text-brand-deep">{product.name}</h3>
       <p className="mt-1 text-sm text-ink-soft">{formatPrice(product)}</p>

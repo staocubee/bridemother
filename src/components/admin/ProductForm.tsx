@@ -3,33 +3,15 @@
 import Link from "next/link";
 import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { saveProduct } from "@/app/admin/actions";
-import { categories, productImage, type Product } from "@/lib/catalogue";
+import { productImage, type Product } from "@/lib/catalogue";
+import type { Category } from "@/lib/content";
+import { shrinkPhoto, type ShrunkPhoto } from "@/lib/shrink";
 
 const field =
   "mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30";
 
-const MAX_SIDE = 1600;
-
-type Photo = { blob: Blob; width: number; height: number; preview: string };
-
-/** Shrinks a phone photo in the browser so uploads are quick and small. */
-async function shrink(file: File): Promise<Photo> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.round(bitmap.width * scale);
-  const height = Math.round(bitmap.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-  if (!blob) throw new Error("no blob");
-  return { blob, width, height, preview: URL.createObjectURL(blob) };
-}
-
-export function ProductForm({ product }: { product?: Product }) {
-  const [photo, setPhoto] = useState<Photo | null>(null);
+export function ProductForm({ product, categories }: { product?: Product; categories: Category[] }) {
+  const [photo, setPhoto] = useState<ShrunkPhoto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -38,7 +20,7 @@ export function ProductForm({ product }: { product?: Product }) {
     setError(null);
     if (!file) return setPhoto(null);
     try {
-      setPhoto(await shrink(file));
+      setPhoto(await shrinkPhoto(file));
     } catch {
       setPhoto(null);
       setError("That photo could not be read. Try a JPG or PNG.");
@@ -80,7 +62,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <label htmlFor="category" className="text-sm font-semibold">
               Category
             </label>
-            <select id="category" name="category" required defaultValue={product?.category ?? "women"} className={field}>
+            <select id="category" name="category" required defaultValue={product?.category ?? categories[0]?.id} className={field}>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.label}

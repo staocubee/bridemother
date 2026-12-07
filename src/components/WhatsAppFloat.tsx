@@ -1,11 +1,10 @@
-import { whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 /** The always-visible chat button the old site had in the bottom corner. */
-export function WhatsAppFloat() {
+export function WhatsAppFloat({ href }: { href: string }) {
   return (
     <a
-      href={whatsappLink()}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

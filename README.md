@@ -11,11 +11,18 @@ npm run build    # production build
 npm start        # serve the production build
 ```
 
-## Managing the shop (admin area)
+## Managing the site (admin area)
 
-Go to `/admin` and log in with the admin password. From there you can add, edit and delete
-items, set prices, choose which items show on the home page, and upload photos. Changes show
-on the public site straight away.
+Go to `/admin` and log in with the admin password. Everything a visitor sees can be changed there,
+and changes show on the public site straight away:
+
+| Admin section | What it changes |
+| --- | --- |
+| Shop items | Add, edit and delete items: name, category, description, price, photo, and whether it shows on the home page. |
+| Categories | The groups shoppers filter the shop by. A category can only be deleted once it has no items. |
+| Home page | Every heading, paragraph and photo on the home page. |
+| Other pages | The shop and contact page text, the contact page photo, and the title and description search engines show. |
+| Business details | Name, owner, phone and WhatsApp number, email, address and Facebook link. |
 
 The admin area needs three settings on the host (Vercel → Project → Settings → Environment Variables):
 
@@ -25,17 +32,18 @@ The admin area needs three settings on the host (Vercel → Project → Settings
 | `SESSION_SECRET` | Any long random text. Changing it logs everyone out. |
 | `BLOB_READ_WRITE_TOKEN` | Added automatically when a Vercel Blob store is connected to the project. |
 
-Saved items and uploaded photos live in the Vercel Blob store. The last ten saved versions of
-the catalogue are kept there under `catalogue/` as backups. Until the first save, the site shows
-the starting list in `src/lib/catalogue.ts`.
+Saved data and uploaded photos live in the Vercel Blob store: shop items under `catalogue/`, page
+content under `site-content/`, photos under `products/` and `media/`. The last ten saved versions
+of each are kept as backups. Until something is saved, the site shows the starting content in
+`src/lib/catalogue.ts` and `src/lib/content.ts`.
 
-## Where to change other things
+## What is still changed in code
 
 | To change | Edit |
 | --- | --- |
-| Phone, WhatsApp number, address, email, Facebook link | `src/lib/site.ts` |
-| Home page text and sections | `src/app/page.tsx` |
 | Colours and fonts | `src/app/globals.css`, `src/app/layout.tsx` |
+| Page layout, menu links and button labels | `src/app/`, `src/components/`, `src/lib/site.ts` |
+| Which fields the admin forms offer | `src/lib/content-schema.ts` |
 | Redirects from old WordPress addresses | `next.config.ts` |
 
 ## How ordering works
