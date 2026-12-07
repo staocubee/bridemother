@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+}
+
+/* Brand colours come from the Bride Mother logo: blue ground, cream mark. */
+@theme {
+  --color-ink: #10233f;
+  --color-ink-soft: #46566e;
+  --color-brand: #047dc4;
+  --color-brand-deep: #03629b;
+  --color-cream: #e7d9ac;
+  --color-sand: #f4eedc;
+  --color-paper: #fcfaf4;
+  --color-line: #e6dfcb;
+  --color-whatsapp: #128c4b;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep;
+  }
+  .heading {
+    @apply font-display text-3xl leading-tight font-semibold text-balance text-ink sm:text-4xl;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand-deep text-white hover:bg-ink;
+  }
+  .btn-whatsapp {
+    @apply bg-whatsapp text-white hover:bg-ink;
+  }
+  .btn-outline {
+    @apply border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white;
+  }
+  .btn-cream {
+    @apply bg-cream text-ink hover:bg-white;
+  }
+}
